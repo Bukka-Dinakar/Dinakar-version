@@ -1,0 +1,40 @@
+CALL apoc.periodic.iterate(
+    '
+    MATCH (n)
+    WHERE n.`caiso.ACLineSegment.daCompetitiveConstraint` IS NOT NULL
+       OR n.`caiso.ACLineSegment.rtCompetitiveConstraint` IS NOT NULL
+       OR n.`caiso.ACLineSegment.wgccSchedulingPath` IS NOT NULL
+       OR n.`caiso.Equipment.cmsFlag` IS NOT NULL
+       OR n.`caiso.IdentifiedObject.description` IS NOT NULL
+    RETURN n
+    ',
+    '
+    WITH n
+    FOREACH (_ IN CASE WHEN n.`caiso.ACLineSegment.daCompetitiveConstraint` IS NOT NULL THEN [1] ELSE [] END |
+        SET n.`ACLineSegment.daCompetitiveConstraint` = n.`caiso.ACLineSegment.daCompetitiveConstraint`
+        REMOVE n.`caiso.ACLineSegment.daCompetitiveConstraint`
+    )
+    FOREACH (_ IN CASE WHEN n.`caiso.ACLineSegment.rtCompetitiveConstraint` IS NOT NULL THEN [1] ELSE [] END |
+        SET n.`ACLineSegment.rtCompetitiveConstraint` = n.`caiso.ACLineSegment.rtCompetitiveConstraint`
+        REMOVE n.`caiso.ACLineSegment.rtCompetitiveConstraint`
+    )
+    FOREACH (_ IN CASE WHEN n.`caiso.ACLineSegment.wgccSchedulingPath` IS NOT NULL THEN [1] ELSE [] END |
+        SET n.`ACLineSegment.wgccSchedulingPath` = n.`caiso.ACLineSegment.wgccSchedulingPath`
+        REMOVE n.`caiso.ACLineSegment.wgccSchedulingPath`
+    )
+    FOREACH (_ IN CASE WHEN n.`caiso.Equipment.cmsFlag` IS NOT NULL THEN [1] ELSE [] END |
+        SET n.`Equipment.cmsFlag` = n.`caiso.Equipment.cmsFlag`
+        REMOVE n.`caiso.Equipment.cmsFlag`
+    )
+    FOREACH (_ IN CASE WHEN n.`caiso.IdentifiedObject.description` IS NOT NULL THEN [1] ELSE [] END |
+        SET n.`IdentifiedObject.description` = n.`caiso.IdentifiedObject.description`
+        REMOVE n.`caiso.IdentifiedObject.description`
+    )
+    ',
+    {
+        batchSize: 1000,
+        parallel: false
+    }
+)
+YIELD batches, total, timeTaken, committedOperations, failedOperations, errorMessages
+RETURN batches, total, timeTaken, committedOperations, failedOperations, errorMessages;
