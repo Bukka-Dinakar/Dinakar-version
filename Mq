@@ -1,0 +1,13 @@
+db = db.getSiblingDB("yourDatabaseName");
+
+db.getCollectionNames().map(name => {
+    const stats = db.getCollection(name).stats();
+
+    return {
+        collection: name,
+        sizeMB: +(stats.size / (1024 * 1024)).toFixed(2),
+        storageSizeMB: +(stats.storageSize / (1024 * 1024)).toFixed(2),
+        totalIndexSizeMB: +(stats.totalIndexSize / (1024 * 1024)).toFixed(2),
+        documentCount: stats.count
+    };
+});
